@@ -1,0 +1,4 @@
+config.local.js
+.env
+*.zip
+.DS_Store

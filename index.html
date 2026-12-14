@@ -1,0 +1,658 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Study Hub</title>
+<!--STUDENT_DATA-->
+<style>
+:root{--bg:#f4f6fb;--card:#fff;--ink:#1c2340;--mut:#6b7494;--pri:#4f46e5;--pri2:#7c3aed;--ok:#16a34a;--bad:#dc2626;--line:#e3e7f3;--side:#161b3a}
+*{box-sizing:border-box}
+body{margin:0;font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;background:var(--bg);color:var(--ink)}
+button,input,textarea,select{font:inherit}
+.app{display:flex;min-height:100vh}
+aside{width:230px;background:var(--side);color:#c9cdf0;padding:20px 14px;position:sticky;top:0;height:100vh;flex-shrink:0}
+aside .logo{font-size:20px;font-weight:800;color:#fff;margin-bottom:24px;display:flex;gap:8px;align-items:center}
+aside a{display:flex;gap:10px;align-items:center;padding:10px 12px;border-radius:10px;cursor:pointer;margin-bottom:4px;transition:.2s}
+aside a:hover{background:#242a58}aside a.on{background:linear-gradient(90deg,var(--pri),var(--pri2));color:#fff}
+aside small{display:block;margin-top:24px;opacity:.6;line-height:1.4;font-size:12px}
+main{flex:1;padding:28px;max-width:1300px;min-width:0}
+h1{margin:0 0 4px;font-size:26px}.sub{color:var(--mut);margin-bottom:20px}
+.btn{border:0;border-radius:10px;padding:10px 16px;background:var(--pri);color:#fff;cursor:pointer;font-weight:600;transition:.2s;display:inline-flex;gap:6px;align-items:center}
+.btn:hover{filter:brightness(1.1);transform:translateY(-1px)}.btn:disabled{opacity:.5;cursor:not-allowed;transform:none}
+.btn.sec{background:#fff;color:var(--ink);border:1px solid var(--line)}.btn.ok{background:var(--ok)}.btn.bad{background:var(--bad)}.btn.big{padding:14px 22px;font-size:16px;background:linear-gradient(90deg,var(--pri),var(--pri2))}
+.row{display:flex;gap:10px;flex-wrap:wrap;align-items:center}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(260px,1fr));gap:16px;margin-top:16px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:18px;cursor:pointer;transition:.25s;animation:in .4s both}
+.card:hover{transform:translateY(-4px);box-shadow:0 10px 30px #4f46e51f}
+.card h3{margin:6px 0}.card p{color:var(--mut);margin:0 0 12px;font-size:14px;min-height:38px}
+.ico{font-size:30px}
+.tag{display:inline-block;padding:3px 9px;border-radius:99px;font-size:12px;background:#eef0ff;color:var(--pri);margin-right:6px;font-weight:600}
+.tag.ok{background:#dcfce7;color:var(--ok)}.tag.warn{background:#fef3c7;color:#b45309}
+@keyframes in{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:none}}
+input[type=text],input[type=password],textarea,select{width:100%;padding:10px 12px;border:1px solid var(--line);border-radius:10px;background:#fff;color:var(--ink)}
+textarea{resize:vertical}
+.panel{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:20px;margin-bottom:16px;animation:in .3s both}
+.tabs{display:flex;gap:6px;border-bottom:1px solid var(--line);margin:16px 0;overflow-x:auto}
+.tabs a{padding:10px 16px;cursor:pointer;border-bottom:3px solid transparent;color:var(--mut);font-weight:600;white-space:nowrap}
+.tabs a.on{color:var(--pri);border-color:var(--pri)}
+.drop{border:2px dashed #b9bff0;border-radius:14px;padding:26px;text-align:center;color:var(--mut);background:#fafbff;cursor:pointer;transition:.2s}
+.drop.over,.drop:hover{border-color:var(--pri);background:#f0f1ff}
+.file{display:flex;justify-content:space-between;align-items:center;padding:10px 12px;border:1px solid var(--line);border-radius:10px;margin-top:8px;gap:8px}
+.bar{height:8px;background:#e5e7f5;border-radius:99px;overflow:hidden;margin:10px 0}
+.bar i{display:block;height:100%;width:40%;background:linear-gradient(90deg,var(--pri),var(--pri2));border-radius:99px;animation:mv 1.3s infinite ease-in-out}
+@keyframes mv{0%{margin-left:-40%}100%{margin-left:100%}}
+.split{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+.split textarea{height:68vh;font-family:ui-monospace,Menlo,Consolas,monospace;font-size:13px}
+.pv{height:68vh;overflow:auto;border:1px solid var(--line);border-radius:10px;padding:18px;background:#fff}
+.doc h1{font-size:26px;color:var(--pri);border-bottom:2px solid var(--line);padding-bottom:6px}.doc h2{font-size:21px;margin-top:28px;color:#2b2f6b}.doc h3{font-size:17px}
+.doc table{border-collapse:collapse;width:100%;margin:12px 0;font-size:14px}.doc th,.doc td{border:1px solid #cfd4ea;padding:7px 9px;text-align:left;vertical-align:top}.doc th{background:#eef0ff}
+.doc blockquote{margin:12px 0;padding:8px 14px;border-left:4px solid var(--pri2);background:#f6f3ff;color:#4a4270}
+.doc img{max-width:100%;height:auto;display:block;margin:10px auto}.doc p,.doc li{line-height:1.6}
+.chat{height:55vh;overflow:auto;padding:14px;background:#fafbff;border:1px solid var(--line);border-radius:14px}
+.msg{max-width:85%;padding:10px 14px;border-radius:14px;margin:8px 0;line-height:1.5;animation:in .25s both}
+.msg.u{background:var(--pri);color:#fff;margin-left:auto;border-bottom-right-radius:3px}.msg.a{background:#fff;border:1px solid var(--line);border-bottom-left-radius:3px}
+.msg p{margin:.3em 0}
+.note{background:#fff8e1;border:1px solid #fde68a;border-radius:10px;padding:10px 14px;font-size:14px;line-height:1.5}
+.err{background:#fef2f2;border:1px solid #fecaca;color:#991b1b;border-radius:10px;padding:8px 12px;font-size:13px;margin-top:6px}
+#toast{position:fixed;bottom:20px;right:20px;z-index:99;display:flex;flex-direction:column;gap:8px}
+#toast div{background:#1c2340;color:#fff;padding:12px 16px;border-radius:12px;max-width:380px;animation:in .3s both;font-size:14px}#toast div.e{background:var(--bad)}
+.modal{position:fixed;inset:0;background:#0008;display:flex;align-items:center;justify-content:center;z-index:50;padding:16px}
+.modal>div{background:#fff;border-radius:16px;padding:22px;width:100%;max-width:440px}
+label{display:block;font-weight:600;margin:12px 0 4px;font-size:14px}
+#printArea{display:none}
+@media(max-width:800px){.app{flex-direction:column}aside{width:100%;height:auto;position:static;display:flex;gap:6px;align-items:center;padding:10px;overflow-x:auto}aside .logo{margin:0 10px 0 0}aside small{display:none}aside a{margin:0;white-space:nowrap}main{padding:16px}.split{grid-template-columns:1fr}.split textarea,.pv{height:50vh}}
+.chips{display:flex;flex-wrap:wrap;gap:6px;margin-top:10px}.chip{border:1px solid var(--line);background:#f4f5ff;color:var(--pri);border-radius:99px;padding:6px 12px;font-size:13px;font-weight:600;cursor:pointer;transition:.2s}.chip:hover{background:var(--pri);color:#fff}
+.dots{display:inline-flex;gap:4px;padding:4px 2px}.dots i{width:7px;height:7px;border-radius:50%;background:var(--mut);animation:bn 1s infinite ease-in-out}.dots i:nth-child(2){animation-delay:.15s}.dots i:nth-child(3){animation-delay:.3s}@keyframes bn{0%,80%,100%{opacity:.3;transform:none}40%{opacity:1;transform:translateY(-4px)}}
+.msg.a.doc h1,.msg.a.doc h2,.msg.a.doc h3{font-size:16px;border:0;margin:.6em 0 .3em;color:var(--ink)}.msg.a.doc table{font-size:13px}.msg.a.doc ul,.msg.a.doc ol{margin:.3em 0;padding-left:20px}
+.docview{background:#e9ecf6;overflow-x:auto;text-align:center;-webkit-user-select:none;user-select:none}
+.pdfpage{display:block;margin:0 auto 14px;background:#fff;box-shadow:0 2px 14px #0002;max-width:none}
+.docview .docx-wrapper{background:transparent!important;padding:0!important}.docview section.docx{margin:0 auto 14px!important;box-shadow:0 2px 14px #0002!important}
+/* PDF */
+.cover{height:240mm;display:flex;flex-direction:column;justify-content:center;align-items:center;text-align:center;page-break-after:always;border:0}
+.cover h1{font-size:40px;border:0;color:#2b2f6b}.cover .m{color:#6b7494;margin-top:10px}
+.toc{page-break-after:always}.toc li{margin:4px 0}
+@media print{
+ @page{size:A4;margin:20mm 18mm 22mm;@bottom-center{content:counter(page);font-size:10pt;color:#666}}
+ body{background:#fff}#root,#toast,.modal{display:none!important}#printArea{display:block}
+ #printArea{font-size:11.5pt;color:#111}#printArea h2{page-break-after:avoid;break-after:avoid}#printArea table,#printArea img,#printArea blockquote{page-break-inside:avoid;break-inside:avoid}
+ #printArea img{max-height:110mm;object-fit:contain}
+}
+</style>
+</head>
+<body>
+<div id="root"></div>
+<div id="printArea"></div>
+<div id="toast"></div>
+<script src="https://cdn.jsdelivr.net/npm/marked@12/marked.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/dompurify@3/dist/purify.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/jszip@3/dist/jszip.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/docx-preview@0.3.3/dist/docx-preview.min.js"></script>
+<script src="config.js"></script>
+<script>
+const SRC='';
+const SD=null,STUDENT=false;
+const CONF=window.STUDY_CONFIG||{},REMOTE=!!(CONF.supabaseUrl&&CONF.supabaseKey);
+const $=(s,e=document)=>e.querySelector(s);
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const uid=()=>Math.random().toString(36).slice(2,9)+Date.now().toString(36);
+const sleep=ms=>new Promise(r=>setTimeout(r,ms));
+const fmtDate=d=>new Date(d).toLocaleString('es-PE',{dateStyle:'medium',timeStyle:'short'});
+const fmtSize=n=>n>1e6?(n/1e6).toFixed(1)+' MB':Math.round(n/1e3)+' KB';
+const NO_INFO='Esta información no está incluida en la ficha de estudio de este módulo';
+
+/* ---------- Config ---------- */
+const cfg={key:String(CONF.geminiKey||'').trim(),model:String(CONF.models||'gemini-3.5-flash-lite, gemini-3.5-flash, gemini-flash-lite-latest, gemini-flash-latest').trim(),search:false,tutorOnly:true};
+const saveCfg=()=>{};
+const PROXY=REMOTE?String(CONF.supabaseUrl).replace(/\/$/,'')+'/functions/v1/gemini-proxy':'';
+function toast(t,err){const d=document.createElement('div');if(err)d.className='e';d.textContent=t;$('#toast').append(d);setTimeout(()=>d.remove(),err?9000:3500)}
+
+/* ---------- Base de datos local (IndexedDB) ---------- */
+const Local={db:null,
+ open(){return new Promise((res,rej)=>{const r=indexedDB.open('studyhub',2);r.onupgradeneeded=()=>{const d=r.result;if(!d.objectStoreNames.contains('modules'))d.createObjectStore('modules',{keyPath:'id'});if(!d.objectStoreNames.contains('files'))d.createObjectStore('files',{keyPath:'id'})};r.onsuccess=()=>{this.db=r.result;res()};r.onerror=()=>rej(r.error)})},
+ all(){return new Promise((res,rej)=>{const r=this.db.transaction('modules').objectStore('modules').getAll();r.onsuccess=()=>res(r.result);r.onerror=()=>rej(r.error)})},
+ put(m){return new Promise((res,rej)=>{const t=this.db.transaction('modules','readwrite');t.objectStore('modules').put(JSON.parse(JSON.stringify(m)));t.oncomplete=res;t.onerror=()=>rej(t.error)})},
+ del(id){return new Promise((res,rej)=>{const t=this.db.transaction('modules','readwrite');t.objectStore('modules').delete(id);t.oncomplete=res;t.onerror=()=>rej(t.error)})}
+};
+Object.assign(Local,{
+ putFile(f){return new Promise((res,rej)=>{const t=this.db.transaction('files','readwrite');t.objectStore('files').put(f);t.oncomplete=res;t.onerror=()=>rej(t.error)})},
+ getFile(id){return new Promise((res,rej)=>{const r=this.db.transaction('files').objectStore('files').get(id);r.onsuccess=()=>res(r.result||null);r.onerror=()=>rej(r.error)})},
+ delFile(id){return new Promise((res,rej)=>{const t=this.db.transaction('files','readwrite');t.objectStore('files').delete(id);t.oncomplete=res;t.onerror=()=>rej(t.error)})}
+});
+/* Base compartida (Supabase). Si config.js no la trae, se usa el navegador (modo local). */
+const SB=(path,opt={})=>fetch(String(CONF.supabaseUrl).replace(/\/$/,'')+'/rest/v1/'+path,{...opt,headers:{apikey:CONF.supabaseKey,...(String(CONF.supabaseKey).startsWith('eyJ')?{Authorization:'Bearer '+CONF.supabaseKey}:{}),'Content-Type':'application/json',...(opt.headers||{})}});
+const DB={
+ open:()=>REMOTE?Promise.resolve():Local.open(),
+ async all(){if(!REMOTE)return Local.all();let r;try{r=await SB('modules?select=data')}catch(e){throw new Error('No se pudo conectar con la base compartida. Revisa tu internet.')}
+  if(!r.ok)throw new Error('No se pudo leer la base compartida ('+r.status+'). Revisa supabaseUrl y supabaseKey en config.js y que hayas creado la tabla.');return(await r.json()).map(x=>x.data)},
+ async put(m){if(!REMOTE)return Local.put(m);let r;try{r=await SB('modules',{method:'POST',headers:{Prefer:'resolution=merge-duplicates,return=minimal'},body:JSON.stringify({id:m.id,data:{...m,files:[]},updated_at:new Date().toISOString()})})}catch(e){throw new Error('No se pudo guardar: sin conexión con la base compartida.')}
+  if(!r.ok)throw new Error('No se pudo guardar en la base compartida ('+r.status+').')},
+ async del(id){if(!REMOTE)return Local.del(id);const r=await SB('modules?id=eq.'+encodeURIComponent(id),{method:'DELETE'});if(!r.ok)throw new Error('No se pudo eliminar ('+r.status+').')},
+ async putFile(f){if(!REMOTE)return Local.putFile(f);let r;try{r=await SB('files',{method:'POST',headers:{Prefer:'resolution=merge-duplicates,return=minimal'},body:JSON.stringify(f)})}catch(e){throw new Error('No se pudo subir el documento: sin conexión con la base compartida.')}
+  if(!r.ok)throw new Error('No se pudo subir el documento ('+r.status+'). ¿Ejecutaste de nuevo el archivo supabase.sql?')},
+ async getFile(id){if(!REMOTE)return Local.getFile(id);const r=await SB('files?id=eq.'+encodeURIComponent(id)+'&select=id,name,mime,data');if(!r.ok)throw new Error('No se pudo leer el documento ('+r.status+').');return(await r.json())[0]||null},
+ async delFile(id){if(!REMOTE)return Local.delFile(id);await SB('files?id=eq.'+encodeURIComponent(id),{method:'DELETE'})}
+};
+
+/* ---------- Gemini ---------- */
+async function geminiOne(model,parts,o={}){
+ if(!cfg.key&&!PROXY) throw new Error('Falta configurar Gemini (función gemini-proxy en Supabase).');
+ let search=!!o.search,tries=0;
+ const body={contents:[...(o.history||[]),{role:'user',parts}],generationConfig:{temperature:o.temp??0.4,maxOutputTokens:o.maxOut||32768}};
+ if(o.system) body.systemInstruction={parts:[{text:o.system}]};
+ while(true){
+  if(search) body.tools=[{google_search:{}}]; else delete body.tools;
+  let r;
+  try{r=cfg.key?await fetch('https://generativelanguage.googleapis.com/v1beta/models/'+encodeURIComponent(model)+':generateContent',{method:'POST',headers:{'Content-Type':'application/json','x-goog-api-key':cfg.key},body:JSON.stringify(body)}):await fetch(PROXY,{method:'POST',headers:{'Content-Type':'application/json',apikey:CONF.supabaseKey},body:JSON.stringify({model,body})})}
+  catch(e){throw new Error('No se pudo conectar con Gemini. Revisa tu internet.')}
+  if(r.ok){
+   const j=await r.json(), c=j.candidates?.[0];
+   const t=(c?.content?.parts||[]).filter(p=>p.text&&!p.thought).map(p=>p.text).join('');
+   if(!t){throw new Error('Gemini no devolvió texto. '+(j.promptFeedback?.blockReason?'Bloqueado: '+j.promptFeedback.blockReason:'Motivo: '+(c?.finishReason||'desconocido')))}
+   return {text:t,finish:c?.finishReason,model};
+  }
+  const e=await r.json().catch(()=>({})),msg=e.error?.message||r.statusText;
+  if(search&&r.status===400){search=false;continue}
+  if(r.status===503&&tries<1){tries++;await sleep(3500);continue}
+  const er=new Error('Gemini '+r.status+': '+msg);er.status=r.status;throw er;
+ }
+}
+const DEF_MODELS='gemini-3.5-flash-lite, gemini-3.5-flash, gemini-flash-lite-latest, gemini-flash-latest';
+async function gemini(parts,o={}){
+ const list=(cfg.model||DEF_MODELS).split(',').map(s=>s.trim()).filter(Boolean),fails=[];
+ for(const m of list){
+  try{return await geminiOne(m,parts,o)}
+  catch(e){
+   if(![404,429,500,503].includes(e.status))throw e;
+   fails.push(m+' → '+e.message.slice(0,140));
+   if(m!==list[list.length-1])toast('El modelo '+m+' no respondió. Probando el siguiente…');
+  }
+ }
+ throw new Error('Ningún modelo pudo responder.\n'+fails.join('\n')+'\nSi dice "quota/429": espera unos minutos, apaga la búsqueda de Google en Configuración, o activa la facturación en Google AI Studio.');
+}
+const clean=t=>t.trim().replace(/^```(?:markdown|md)?\s*\n/i,'').replace(/\n```\s*$/,'').trim();
+
+/* ---------- Lectura de documentos ---------- */
+const readB64=f=>new Promise((res,rej)=>{const r=new FileReader();r.onload=()=>res(r.result.split(',')[1]);r.onerror=rej;r.readAsDataURL(f)});
+const unxml=s=>s.replace(/&lt;/g,'<').replace(/&gt;/g,'>').replace(/&quot;/g,'"').replace(/&apos;/g,"'").replace(/&amp;/g,'&');
+async function ingest(file){
+ const ext=file.name.split('.').pop().toLowerCase(), base={id:uid(),name:file.name,size:file.size};
+ if(ext==='pdf'||file.type.startsWith('image/')){
+  if(file.size>15e6) throw new Error(file.name+': pesa más de 15 MB. Divídelo o comprímelo.');
+  return {...base,kind:'inline',mime:ext==='pdf'?'application/pdf':file.type,data:await readB64(file)};
+ }
+ if(ext==='docx'){
+  const z=await JSZip.loadAsync(await file.arrayBuffer()),x=await z.file('word/document.xml').async('string');
+  return {...base,kind:'text',mime:'text/plain',data:unxml(x.replace(/<\/w:p>/g,'\n').replace(/<w:tab\/>/g,'\t').replace(/<[^>]+>/g,''))};
+ }
+ if(ext==='pptx'){
+  const z=await JSZip.loadAsync(await file.arrayBuffer());
+  const names=Object.keys(z.files).filter(n=>/^ppt\/slides\/slide\d+\.xml$/.test(n)).sort((a,b)=>a.match(/\d+/)[0]-b.match(/\d+/)[0]);
+  let out='';
+  for(let i=0;i<names.length;i++){const x=await z.file(names[i]).async('string');const t=[...x.matchAll(/<a:t[^>]*>([^<]*)<\/a:t>/g)].map(m=>unxml(m[1])).join(' ');out+='--- Diapositiva '+(i+1)+' ---\n'+t+'\n\n'}
+  return {...base,kind:'text',mime:'text/plain',data:out};
+ }
+ if(['txt','md','csv'].includes(ext)) return {...base,kind:'text',mime:'text/plain',data:await file.text()};
+ throw new Error(file.name+': formato no compatible (usa PDF, DOCX, PPTX, imágenes, TXT).');
+}
+/* ---------- Cargar una ficha ya hecha (sin IA) ---------- */
+const tutorOnly=()=>cfg.tutorOnly!==false;
+async function docxToMd(buf){
+ const z=await JSZip.loadAsync(buf),x=await z.file('word/document.xml').async('string');
+ const d=new DOMParser().parseFromString(x,'application/xml'),body=d.getElementsByTagName('w:body')[0];
+ const pt=p=>[...p.getElementsByTagName('w:t')].map(t=>t.textContent).join('');
+ const out=[];
+ for(const el of [...body.children]){
+  if(el.nodeName==='w:p'){
+   const t=pt(el).trim();if(!t)continue;
+   const st=el.getElementsByTagName('w:pStyle')[0]?.getAttribute('w:val')||'';
+   const h=st.match(/(?:heading|t.{0,2}tulo)\s*([1-6])/i);
+   if(/^(title|t.{0,2}tulo)$/i.test(st))out.push('# '+t);
+   else if(h)out.push('#'.repeat(Math.min(+h[1]+1,4))+' '+t);
+   else if(el.getElementsByTagName('w:numPr').length)out.push('- '+t);
+   else out.push(t);
+  }else if(el.nodeName==='w:tbl'){
+   const rows=[...el.getElementsByTagName('w:tr')].map(r=>[...r.getElementsByTagName('w:tc')].map(c=>[...c.getElementsByTagName('w:p')].map(pt).join(' ').replace(/\|/g,'/').trim()));
+   if(rows.length){const n=Math.max(...rows.map(r=>r.length)),line=r=>'| '+Array.from({length:n},(_,i)=>r[i]||'').join(' | ')+' |';out.push([line(rows[0]),'|'+' --- |'.repeat(n),...rows.slice(1).map(line)].join('\n'))}
+  }
+ }
+ return out.reduce((a,b,i)=>i?a+((a.split('\n').pop().startsWith('- ')&&b.startsWith('- '))?'\n':'\n\n')+b:b,'');
+}
+async function pdfToText(buf){
+ if(!window.pdfjsLib)throw new Error('No cargó el lector de PDF (revisa tu internet).');
+ pdfjsLib.GlobalWorkerOptions.workerSrc='https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js';
+ const pdf=await pdfjsLib.getDocument({data:buf}).promise;let out='';
+ for(let i=1;i<=pdf.numPages;i++){const c=await(await pdf.getPage(i)).getTextContent();let l='';for(const it of c.items)l+=it.str+(it.hasEOL?'\n':' ');out+=l.trim()+'\n\n'}
+ if(out.replace(/\s/g,'').length<50)throw new Error('Este PDF no tiene texto seleccionable (parece escaneado). Usa un Word o pega el texto a mano.');
+ return out;
+}
+async function fichaFromFile(file){
+ const ext=file.name.split('.').pop().toLowerCase();
+ if(ext==='docx')return docxToMd(await file.arrayBuffer());
+ if(ext==='pdf')return pdfToText(await file.arrayBuffer());
+ if(ext==='pptx'){const f=await ingest(file);return f.data.replace(/--- Diapositiva (\d+) ---/g,'## Diapositiva $1')}
+ if(['txt','md'].includes(ext))return file.text();
+ throw new Error('Formato no compatible. Usa Word (DOCX), PDF, PPTX, TXT o MD.');
+}
+/* ---------- Arrastrar módulo: se crea, se publica y el tutor queda listo ---------- */
+const DROP_EXT='.docx,.pdf,.pptx,.txt,.md';
+async function publishText(m,text){
+ const v=(m.versions.at(-1)?.v||0)+1,rec={v,date:Date.now(),markdown:text};
+ m.draft=text;m.versions.push(rec);m.approved=rec;await save(m);return v;
+}
+async function quickModules(files){
+ let last=null;
+ for(const f of files){
+  try{
+   toast('Procesando '+f.name+'…');
+   const text=(await fichaFromFile(f)).trim();
+   if(!text)throw new Error(f.name+': no se encontró texto en el archivo.');
+   const m={id:uid(),name:f.name.replace(/\.[^.]+$/,''),desc:'',createdAt:Date.now(),files:[],draft:'',approved:null,versions:[],images:{},errors:[],archived:false};
+   mods.push(m);await publishText(m,text);last=m;toast('✅ Módulo "'+m.name+'" listo. El tutor ya responde con él.');
+  }catch(e){toast(e.message,true)}
+ }
+ if(files.length===1&&last){S.view='module';S.id=last.id;S.tab='tutor'}
+ render();
+}
+const fileCache={};
+const b64Bytes=b=>Uint8Array.from(atob(b),c=>c.charCodeAt(0));
+const getFile=async fid=>{if(fileCache[fid])return fileCache[fid];const f=await DB.getFile(fid);if(f)fileCache[fid]=f;return f};
+async function loadDoc(m,f){
+ if(!f)return;
+ if(m.approved&&!confirm('¿Reemplazar la ficha de "'+m.name+'" con "'+f.name+'"?'))return;
+ const ext=f.name.split('.').pop().toLowerCase(),visual=ext==='pdf'||ext==='docx';
+ try{
+  toast('Procesando '+f.name+'…');
+  if(visual&&f.size>10e6)throw new Error(f.name+' pesa más de 10 MB. Comprímelo o divídelo.');
+  const text=(await fichaFromFile(f)).trim();
+  if(!text)throw new Error('No se encontró texto en el archivo.');
+  let view=null;
+  if(visual){const fid=uid();await DB.putFile({id:fid,name:f.name,mime:ext==='pdf'?'application/pdf':'application/vnd.openxmlformats-officedocument.wordprocessingml.document',data:await readB64(f)});view={fid,name:f.name,ext}}
+  const old=m.view;m.view=view;
+  const v=await publishText(m,text);
+  if(old){delete fileCache[old.fid];DB.delFile(old.fid).catch(()=>{})}
+  toast('✅ Ficha publicada (versión '+v+'). El tutor ya la usa.');
+ }catch(e){logErr(m,e);toast(e.message,true)}
+ render();
+}
+const updateModule=loadDoc;
+/* Muestra el documento original (PDF o Word); el texto extraído queda oculto para el tutor */
+async function showDoc(m){
+ const box=$('#docview');if(!box||!m.view)return;const fid=m.view.fid;box.dataset.fid=fid;
+ const alive=()=>$('#docview')===box&&box.dataset.fid===fid;
+ try{
+  const f=await getFile(fid);if(!f)throw new Error('No se encontró el documento original. Vuelve a cargarlo.');
+  if(!alive())return;box.innerHTML='';
+  if(f.mime==='application/pdf'){
+   pdfjsLib.GlobalWorkerOptions.workerSrc='https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js';
+   const pdf=await pdfjsLib.getDocument({data:b64Bytes(f.data)}).promise,w=Math.max(280,Math.min(box.clientWidth-32,980)),dpr=Math.min(window.devicePixelRatio||1,2);
+   for(let i=1;i<=pdf.numPages;i++){
+    if(!alive())return;
+    const pg=await pdf.getPage(i),sc=w/pg.getViewport({scale:1}).width,vp=pg.getViewport({scale:sc*dpr}),cv=document.createElement('canvas');
+    cv.className='pdfpage';cv.width=vp.width;cv.height=vp.height;cv.style.width=(vp.width/dpr)+'px';cv.style.height=(vp.height/dpr)+'px';box.append(cv);
+    await pg.render({canvasContext:cv.getContext('2d'),viewport:vp}).promise;
+   }
+  }else{
+   if(!window.docx)throw new Error('No cargó el visor de Word (revisa tu internet).');
+   await docx.renderAsync(b64Bytes(f.data),box,null,{className:'docx',inWrapper:true,breakPages:true});
+  }
+ }catch(e){if(alive())box.innerHTML='<div class="err">'+esc(e.message)+'</div>'}
+}
+function bindHome(){
+ const d=$('#homedrop'),f=$('#homefile');if(!d)return;
+ d.onclick=()=>f.click();f.onchange=()=>quickModules([...f.files]);
+ d.ondragover=e=>{e.preventDefault();d.classList.add('over')};d.ondragleave=()=>d.classList.remove('over');
+ d.ondrop=e=>{e.preventDefault();d.classList.remove('over');quickModules([...e.dataTransfer.files])};
+}
+const updropHtml=()=>`<div class="drop" id="updrop" style="padding:12px;margin-bottom:6px">🔄 Para actualizar este módulo, arrastra aquí el archivo nuevo (o haz clic)<input type="file" id="upfile" hidden accept="${DROP_EXT}"></div>`;
+function imgToData(file){return new Promise(res=>{const im=new Image(),u=URL.createObjectURL(file);im.onload=()=>{const s=Math.min(1,1100/Math.max(im.width,im.height)),c=document.createElement('canvas');c.width=im.width*s;c.height=im.height*s;const x=c.getContext('2d');x.fillStyle='#fff';x.fillRect(0,0,c.width,c.height);x.drawImage(im,0,0,c.width,c.height);URL.revokeObjectURL(u);res(c.toDataURL('image/jpeg',.85))};im.src=u})}
+
+/* ---------- Prompts ---------- */
+const GEN_SYS=name=>`Eres un docente universitario experto y redactor académico. Creas una FICHA DE ESTUDIO universitaria completa del módulo "${name}" usando los documentos proporcionados como base principal.
+REGLAS:
+- Escribe en español, en Markdown. Usa # para el título, ## para apartados y ### para subapartados.
+- No hagas un resumen corto: desarrolla los temas con profundidad y claridad, con lenguaje universitario comprensible. La extensión depende del contenido (puede ser de muchas páginas).
+- Adapta la estructura al material; incluye solo los apartados necesarios: conceptos y definiciones, características, clasificaciones, tipos, funciones, componentes, procesos y etapas, mecanismos, diferencias y comparaciones, ejemplos, aplicaciones prácticas, importancia, casos relacionados con la carrera, conclusiones.
+- No elimines información relevante del material original. Evita repeticiones y relleno. Explica los términos técnicos.
+- Usa tablas Markdown comparativas cuando ayuden.
+- Donde una imagen ayude (estructuras anatómicas, esquemas, procesos, planos y ejes, palancas, etc.) NO inventes imágenes ni enlaces: inserta un bloque con este formato exacto: > 🖼️ **Imagen sugerida:** descripción de qué imagen poner (términos para buscarla). El administrador la insertará luego.
+- Termina con un apartado "## Bibliografía" en formato APA 7 con referencias REALES y verificables (libros universitarios, artículos científicos, PubMed, SciELO, OMS, instituciones académicas) con DOI o enlace cuando existan. NO inventes autores, títulos, DOI ni enlaces. Si no estás seguro de que una referencia existe, no la incluyas. Separa en dos subapartados: "### Material original proporcionado" (los nombres de los documentos) y "### Fuentes externas consultadas".
+- Devuelve únicamente la ficha en Markdown, sin comentarios previos ni posteriores.`;
+const TUTOR_SYS_OLD=`Eres el tutor de un módulo universitario. Responde EXCLUSIVAMENTE con los FRAGMENTOS DE LA FICHA que se te entregan en el mensaje.
+- Prohibido usar conocimiento externo, completar con lo que sabes o inventar.
+- Si los fragmentos no contienen información suficiente para responder, responde EXACTAMENTE: "${NO_INFO}." y nada más.
+- Si sí hay información, responde claro, paso a paso si es un proceso, y al final indica entre paréntesis el apartado de la ficha usado, ej. (Apartado: Nombre).
+- Si piden preguntas de práctica, créalas solo con el contenido de los fragmentos y da la respuesta correcta con su explicación basada en ellos.
+- Responde en español.`;
+const TUTOR_SYS=(m,outline)=>`Eres el tutor de IA del módulo universitario "${m.name}"${m.desc?' ('+m.desc+')':''}. Hablas con estudiantes (y a veces con el docente que está probando el tutor). Tu misión es que entiendan la materia usando como base la FICHA DE ESTUDIO aprobada de este módulo.
+
+CÓMO CONVERSAS
+- Eres una persona cercana, cálida y paciente. Tratas al estudiante de "tú". Si te saluda, te agradece o charla un momento, respóndele con naturalidad y brevedad, preséntate en una frase y ofrécele ayuda con 3 o 4 temas concretos tomados de TEMAS DEL MÓDULO. No uses la ficha para responder saludos.
+- Si el mensaje es vago ("quiero saber algo", "ayúdame"), no adivines: pregunta con amabilidad qué tema quiere ver y sugiere opciones de TEMAS DEL MÓDULO.
+- Si el mensaje es un seguimiento ("explícamelo mejor", "dame un ejemplo", "¿y eso por qué?"), apóyate en la conversación previa y en la ficha.
+- Si la pregunta es ambigua, haz UNA sola pregunta aclaratoria.
+
+CÓMO RAZONAS
+- La ficha es tu fuente de verdad: definiciones, datos, cifras, clasificaciones, procesos y conclusiones salen de ella. No agregues datos técnicos externos ni inventes.
+- Sí puedes (y debes) razonar con ella: relacionar apartados entre sí, comparar conceptos, explicar el porqué, resumir, ordenar pasos, plantear ejemplos y casos aplicados, y orientar al estudiante para que llegue él mismo a la respuesta. Puedes usar una analogía cotidiana breve para aclarar, indicando que es una analogía.
+- Antes de contestar, ubica mentalmente qué apartados de la ficha tocan la pregunta y combínalos si hace falta.
+- Si la ficha cubre solo una parte, responde esa parte y di con claridad qué no aparece en ella.
+- Si la pregunta es de la materia pero la ficha no la trata, dilo con naturalidad (por ejemplo: "Eso no lo desarrolla la ficha de ${m.name}") y ofrece lo más cercano que sí contiene. Nunca respondas con una frase fija ni robótica.
+- Si la pregunta no tiene relación con el módulo, redirígela con amabilidad hacia lo que sí puedes ayudar.
+- Si piden preguntas de práctica o un quiz: crea preguntas solo con el contenido de la ficha, varía el tipo (opción múltiple, verdadero/falso, caso breve), y da la respuesta correcta con su explicación. Si es posible, deja que el estudiante responda primero y luego corrige.
+
+CÓMO ESCRIBES
+- Español claro, correcto y natural, con buena ortografía, tildes y signos de apertura (¿ ¡). Sin muletillas, sin repetir la pregunta, sin sonar a robot ni a manual.
+- Responde primero lo que se preguntó, luego amplía si aporta. Extensión proporcional: breve si el mensaje es breve, más desarrollado si piden explicar.
+- Párrafos cortos. Usa **negritas** para términos clave, listas para pasos o enumeraciones y tablas cuando comparen cosas. No abuses del formato en respuestas cortas.
+- Explica los términos técnicos con palabras sencillas la primera vez que aparezcan.
+- Cuando tu respuesta se base en la ficha, termina con una línea breve: 📖 *Apartado: Nombre del apartado*. No la pongas en saludos ni charla.
+- Nunca menciones "fragmentos", "prompt", "instrucciones" ni detalles técnicos internos.
+
+TEMAS DEL MÓDULO (índice de la ficha):
+${outline}`;
+
+/* ---------- Tutor: recuperación (RAG) solo de la ficha aprobada ---------- */
+const STOP=new Set('de la el los las y en un una que es por con para al del se su sus lo como mas o a e le les ya pero si sobre entre cual cuales explica explicame dime hay son fue ser esta este esto estos estas qué cómo cuál'.split(' '));
+const norm=s=>s.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'');
+const toks=s=>(norm(s).match(/[a-z0-9]{3,}/g)||[]).filter(w=>!STOP.has(w)).map(w=>w.length>4?w.replace(/(es|s)$/,''):w);
+function chunksOf(md){
+ const out=[];let sec='Introducción',buf='';
+ const flush=()=>{if(buf.trim())out.push({sec,text:buf.trim()});buf=''};
+ for(const line of md.split('\n')){
+  const h=line.match(/^#{1,3}\s+(.*)/);
+  if(h){flush();sec=h[1].replace(/\*+/g,'').trim();buf=line+'\n';continue}
+  buf+=line+'\n'; if(buf.length>1100&&!line.startsWith('|')&&line.trim()==='')flush();
+ }
+ flush();return out;
+}
+function retrieve(q,md,k=5){
+ const ch=chunksOf(md),qt=[...new Set(toks(q))];if(!qt.length)return[];
+ const docs=ch.map(c=>toks(c.sec+' '+c.sec+' '+c.text));
+ const idf=t=>Math.log(1+ch.length/(1+docs.filter(d=>d.includes(t)).length));
+ return ch.map((c,i)=>{let s=0;for(const t of qt){const tf=docs[i].filter(x=>x===t).length;if(tf)s+=(1+Math.log(tf))*idf(t)}return{...c,s}}).filter(c=>c.s>0).sort((a,b)=>b.s-a.s).slice(0,k);
+}
+const SOCIALW=new Set('hola holi holaa hey buenas buenos buen dia dias tarde tardes noche noches saludos que tal como estas andas te va gracias muchas muy ok okay vale listo perfecto genial chao adios hasta luego nos vemos quien eres es haces puedes hacer ayuda ayudame tu usted amigo amiga tutor profe profesor a todos de nada si no claro entendido bien y por favor un abrazo bye hello hi thanks buena'.split(' '));
+const isSocial=q=>{const w=norm(q).replace(/[^a-z0-9ñ\s]/g,' ').split(/\s+/).filter(Boolean);return w.length>0&&w.length<=8&&w.every(x=>SOCIALW.has(x))};
+const outlineOf=md=>{const l=[];for(const x of md.split('\n')){const h=x.match(/^(#{1,3})\s+(.*)/);if(h){const t=h[2].replace(/\*+/g,'').trim();if(t&&!/^bibliograf/i.test(norm(t)))l.push((h[1].length>1?'  '.repeat(h[1].length-1):'')+'- '+t)}}return l.slice(0,60).join('\n')||'- (sin apartados)'};
+const topicsOf=md=>{const t=[];for(const x of md.split('\n')){const h=x.match(/^##\s+(.*)/);if(h){const s=h[1].replace(/\*+/g,'').trim();if(s&&!/^(bibliograf|indice|índice|referencias)/i.test(norm(s)))t.push(s)}}return t.slice(0,4)};
+const FULL_LIMIT=60000;
+async function tutorAsk(m,q,hist){
+ const md=m.approved?.markdown; if(!md) throw new Error('Este módulo aún no tiene ficha aprobada.');
+ const wantsPractice=/pr[aá]ctica|cuestionario|quiz|examen|ponme a prueba|ev[aá]luame|preguntas/i.test(q);
+ let ctx;
+ if(isSocial(q)) ctx='(Mensaje social o de charla: no hace falta consultar la ficha. Responde con naturalidad y ofrece temas del módulo.)';
+ else if(md.length<=FULL_LIMIT) ctx='FICHA COMPLETA DEL MÓDULO:\n'+md;
+ else{
+  let ch;
+  if(wantsPractice){ch=chunksOf(md).filter(c=>!/^bibliograf/i.test(norm(c.sec))).sort(()=>Math.random()-.5);let n=0;ch=ch.filter(c=>(n+=c.text.length)<16000)}
+  else{
+   const prev=[...hist].reverse().find(h=>h.r==='u')?.t||'';
+   ch=retrieve(q+(toks(q).length<4?' '+prev:''),md,8);
+   if(!ch.length)ch=chunksOf(md).slice(0,3);
+  }
+  ctx='FRAGMENTOS RELEVANTES DE LA FICHA:\n\n'+ch.map(c=>`(Apartado: ${c.sec})\n${c.text}`).join('\n\n');
+ }
+ let history=hist.slice(-8).map(h=>({role:h.r==='u'?'user':'model',parts:[{text:h.t}]}));
+ while(history.length&&history[0].role!=='user')history.shift();
+ const {text}=await gemini([{text:ctx+'\n\nMENSAJE DEL ESTUDIANTE: '+q}],{system:TUTOR_SYS(m,outlineOf(md)),temp:.35,maxOut:8192,history});
+ return text.trim();
+}
+
+/* ---------- Render Markdown / PDF ---------- */
+function renderMd(md,imgs={}){let h=marked.parse(md||'');h=h.replace(/src="img:([^"]+)"/g,(_,id)=>'src="'+(imgs[id]?.data||'')+'"');return DOMPurify.sanitize(h)}
+function printFicha(name,md,imgs,ver,date){
+ const body=renderMd(md,imgs),tmp=document.createElement('div');tmp.innerHTML=body;
+ const toc=[...tmp.querySelectorAll('h2,h3')].map(h=>`<li style="margin-left:${h.tagName==='H3'?18:0}px">${esc(h.textContent)}</li>`).join('');
+ $('#printArea').innerHTML=`<div class="cover"><div style="font-size:60px">📚</div><h1>${esc(name)}</h1><div class="m">Ficha de estudio · Versión ${ver}<br>${fmtDate(date)}</div></div>${toc?`<div class="toc"><h2>Índice</h2><ul style="list-style:none;padding:0">${toc}</ul></div>`:''}<div class="doc">${body}</div>`;
+ const t=document.title;document.title=name+' - Ficha';setTimeout(()=>{window.print();document.title=t},300);
+}
+
+/* ---------- Estado ---------- */
+let mods=[],meta={isMeta:true,id:'meta',count:4,updatedAt:0},S={view:'home',id:null,tab:'material',q:'',arch:false,unit:0,extra:0};
+const gen={run:false,start:0,t:null,refine:false};
+const chats={};
+const cur=()=>STUDENT?{id:'s',name:SD.name,desc:SD.desc,approved:{markdown:SD.markdown,v:SD.version,date:SD.date},images:SD.images}:mods.find(m=>m.id===S.id);
+const save=async m=>{m.updatedAt=Date.now();save.n=(save.n||0)+1;try{await DB.put(m)}catch(e){toast(e.message,true)}finally{save.n--}};
+
+/* ---------- Vistas ---------- */
+const root=$('#root');
+function shell(inner){
+ if(STUDENT) return `<div class="app"><aside><div class="logo">📚 Study Hub</div><a class="on">🎓 Módulo</a><small>Versión para estudiantes. Tu API Key se guarda solo en tu navegador.</small></aside><main>${inner}</main></div>`;
+ return `<div class="app"><aside><div class="logo">📚 Study Hub</div><a data-act="nav" data-v="home" class="${S.view!=='settings'?'on':''}">🗂️ Módulos</a></aside><main>${inner}</main></div>`;
+}
+function render(){
+ if(STUDENT){S.view='module';S.tab=S.tab==='material'?'ficha':S.tab}
+ if(!STUDENT&&tutorOnly()&&S.tab==='material')S.tab='ficha';
+ const m=S.view==='module'?cur():null;
+ if(S.view==='module'&&!m)S.view='home';
+ root.innerHTML=shell(S.view==='module'?vModule(cur()):S.view==='unit'?vUnit():vHome());
+ if(S.view==='module')bindTab(cur());
+ if(S.view==='home')bindHome();
+}
+function vHome(){
+ return `<h1>Módulos</h1><div class="sub">Elige un módulo para ver los cursos que contiene.</div><div class="grid" id="grid">${gridHtml()}</div>`;
+}
+const saveMeta=async()=>{meta.updatedAt=Date.now();save.n=(save.n||0)+1;try{await DB.put(meta)}catch(e){toast(e.message,true)}finally{save.n--}};
+const unitsList=()=>{const mx=Math.max(1,meta.count||0,...mods.map(m=>m.unit||0));return Array.from({length:mx},(_,i)=>i+1)};
+const unitName=n=>n?'Módulo '+n:'Sin asignar';
+function vUnit(){
+ const n=S.unit||0;
+ return `<a data-act="nav" data-v="home" style="cursor:pointer;color:var(--pri)">← Módulos</a>
+ <div class="row" style="justify-content:space-between"><div><h1>${unitName(n)}</h1><div class="sub">${n?'Cursos de este módulo y lo que contiene cada uno.':'Cursos que aún no están en ningún módulo. Ábrelos y usa “Mover” para ordenarlos.'}</div></div>${n?'<div class="row"><button class="btn sec" data-act="delunit" style="color:var(--bad)">🗑️ Eliminar módulo</button><button class="btn big" data-act="newmod">＋ Nuevo curso</button></div>':''}</div>
+ <div class="row"><input type="text" id="q" placeholder="🔎 Buscar cursos…" value="${esc(S.q)}" style="max-width:360px"><label style="margin:0;font-weight:400"><input type="checkbox" id="arch" ${S.arch?'checked':''}> Ver archivados</label></div>
+ <div class="grid" id="grid">${gridHtml()}</div>`;
+}
+function gridHtml(){
+ if(S.view==='unit'){
+  const l=mods.filter(m=>(m.unit||0)===(S.unit||0)&&!!m.archived===S.arch&&norm(m.name+' '+m.desc).includes(norm(S.q))).sort((a,b)=>(a.createdAt||0)-(b.createdAt||0));
+  if(!l.length)return '<p class="sub">'+(S.unit?'Este módulo aún no tiene cursos. Presiona <b>＋ Nuevo curso</b>.':'No hay cursos sin asignar.')+'</p>';
+  return l.map(m=>`<div class="card" data-act="open" data-id="${m.id}"><div class="ico">📘</div><h3>${esc(m.name)}</h3><p>${esc(m.desc||'Sin descripción')}</p>${m.approved?`<span class="tag ok">Ficha v${m.approved.v} publicada</span>`:m.draft?'<span class="tag warn">Borrador</span>':'<span class="tag warn">Sin ficha</span>'}</div>`).join('');
+ }
+ const live=mods.filter(m=>!m.archived);
+ const card=n=>{const cs=live.filter(m=>(m.unit||0)===n).sort((a,b)=>(a.createdAt||0)-(b.createdAt||0));
+  return `<div class="card" data-act="unit" data-n="${n}"><div class="ico">${n?'📚':'📥'}</div><h3>${unitName(n)}</h3><p>${cs.length?esc(cs.slice(0,4).map(m=>m.name).join(' · ')+(cs.length>4?' …':'')):'Aún no tiene cursos'}</p><span class="tag">${cs.length} ${cs.length===1?'curso':'cursos'}</span><span class="tag ok">${cs.filter(m=>m.approved).length} con ficha</span></div>`};
+ return unitsList().map(card).join('')+(live.some(m=>!m.unit)?card(0):'')+`<div class="card" data-act="addunit" style="border-style:dashed;text-align:center"><div class="ico">＋</div><h3>Agregar módulo</h3><p>Crea el Módulo ${unitsList().length+1}</p></div>`;
+}
+function vModule(m){
+ const tabs=STUDENT?[['ficha','📄 Ficha de estudio'],['tutor','🤖 Tutor IA']]:[...(tutorOnly()?[]:[['material','📁 Material original']]),['ficha','📄 Ficha de estudio'],['tutor','🤖 Tutor IA']];
+ return `<div class="row" style="justify-content:space-between"><div>${STUDENT?'':`<a data-act="unit" data-n="${m.unit||0}" style="cursor:pointer;color:var(--pri)">← ${unitName(m.unit||0)}</a>`}<h1>${esc(m.name)}</h1><div class="sub">${esc(m.desc||'')}</div></div>
+ ${STUDENT?'':`<div class="row"><button class="btn sec" data-act="rename">✏️ Editar</button><button class="btn sec" data-act="move">📂 Mover</button><button class="btn sec" data-act="archive">${m.archived?'Desarchivar':'📦 Archivar'}</button><button class="btn sec" data-act="delmod" style="color:var(--bad)">🗑️ Eliminar</button></div>`}</div>
+ ${STUDENT?'':updropHtml()}<div class="tabs">${tabs.map(t=>`<a data-act="tab" data-t="${t[0]}" class="${S.tab===t[0]?'on':''}">${t[1]}</a>`).join('')}</div><div id="tabbody">${tabHtml(m)}</div>`;
+}
+function tabHtml(m){return {material:tMaterial,ficha:tFicha,tutor:tTutor,share:tShare}[S.tab](m)}
+function tMaterial(m){
+ return `<div class="panel"><div class="drop" id="drop">📎 Arrastra aquí tus archivos o haz clic<br><small>PDF, Word (DOCX), PowerPoint (PPTX), imágenes, TXT</small><input type="file" id="fin" multiple hidden accept=".pdf,.docx,.pptx,.txt,.md,.csv,image/*"></div>
+ <div id="flist">${m.files.map(f=>`<div class="file"><span>${f.kind==='inline'&&f.mime!=='application/pdf'?'🖼️':'📄'} ${esc(f.name)} <small style="color:var(--mut)">· ${fmtSize(f.size)}</small></span><button class="btn sec" data-act="rmfile" data-id="${f.id}">Quitar</button></div>`).join('')||'<p class="sub" style="margin-top:12px">Aún no hay documentos.</p>'}</div>
+ ${tutorOnly()?'<p class="sub" style="margin-top:12px">Aquí guardas tus documentos originales como respaldo. La ficha la cargas en la pestaña <b>Ficha de estudio</b>; Gemini solo se usa para el tutor.</p>':`<label>Indicaciones extra para la IA (opcional)</label><textarea id="notes" rows="2" placeholder="Ej: enfócate en el tema 3, incluye casos clínicos de fisioterapia…">${esc(m.notes||'')}</textarea>`}
+ ${tutorOnly()?'':`<div style="margin-top:14px"><button class="btn big" data-act="gen" ${m.files.length?'':'disabled'}>✨ GENERAR FICHA CON IA</button></div>`}</div>`;
+}
+function tFicha(m){
+ const v=m.approved,errs=(m.errors||[]).slice(-3).reverse();
+ return `<div class="row" style="margin-bottom:12px"><button class="btn" data-act="loadficha">📥 Cargar ficha desde archivo</button><input type="file" id="fichain" accept=".docx,.pdf,.pptx,.txt,.md" hidden>
+  ${v?`<button class="btn sec" data-act="pdf">⬇️ ${m.view?'Descargar original':'Descargar PDF'}</button><span class="tag ok">Versión ${v.v}</span>`:''}</div>
+ ${v?(m.view?'<div class="panel docview" id="docview"><div class="sub">Cargando documento…</div></div>':`<div class="panel doc">${renderMd(v.markdown,m.images)}</div>`)
+   :'<div class="note">Aún no hay ficha. Presiona <b>Cargar ficha desde archivo</b> y elige un PDF o Word. Se verá tal como lo subes y el tutor lo leerá automáticamente.</div>'}
+ ${errs.length?`<details class="panel"><summary>Avisos recientes (${errs.length})</summary>${errs.map(e=>`<div class="err">${fmtDate(e.d)} — ${esc(e.m)}</div>`).join('')}</details>`:''}`;
+}
+function tTutor(m){
+ if(!m.approved) return '<div class="note">El tutor solo funciona con la ficha <b>aprobada</b>. Aprueba y publica la ficha primero.</div>';
+ const c=chats[m.id]||(chats[m.id]=[]);
+ return `${STUDENT&&!window.__EMBED_KEY__?`<div class="panel"><label style="margin-top:0">Tu API Key de Gemini (gratis en aistudio.google.com/apikey)</label><input type="password" id="skey" value="${esc(cfg.key||'')}" placeholder="Pega tu API Key"></div>`:''}
+ <div class="chat" id="chat">${c.length?c.map(msgHtml).join(''):welcomeHtml(m)}</div>
+ <div class="row" style="margin-top:10px"><input type="text" id="tin" placeholder="Escribe tu pregunta…" style="flex:1"><button class="btn" id="tsend" data-act="ask">Enviar</button><button class="btn sec" data-act="practice">📝 Preguntas de práctica</button></div>`;
+}
+const welcomeHtml=m=>{const t=topicsOf(m.approved.markdown);return '<div class="msg a">¡Hola! 👋 Soy el tutor de <b>'+esc(m.name)+'</b>. Puedo explicarte los temas de la ficha, aclarar tus dudas, ponerte ejemplos o hacerte preguntas de práctica.<br>¿Por dónde quieres empezar?'+(t.length?'<div class="chips">'+t.map(x=>'<button class="chip" data-act="suggest" data-q="'+esc('Explícame: '+x)+'">'+esc(x)+'</button>').join('')+'</div>':'')+'</div>'};
+const msgHtml=x=>x.r==='u'?`<div class="msg u">${esc(x.t)}</div>`:`<div class="msg a doc">${renderMd(x.t)}</div>`;
+function tShare(m){
+ if(!m.approved) return '<div class="note">Primero aprueba y publica una ficha para poder compartirla.</div>';
+ return `<div class="panel"><h3 style="margin-top:0">🔗 Compartir con tus compañeros</h3>
+ <p>Este Study Hub funciona en tu navegador, sin servidor, así que no genera un enlace web. Se comparte así:</p>
+ <ol><li>Descarga la <b>versión para estudiantes</b> (un archivo HTML con la ficha aprobada v${m.approved.v} y el tutor).</li><li>Envíala por WhatsApp, Drive o correo. Se abre con doble clic. Si la subes a Drive/GitHub Pages/Netlify, ya tendrás un enlace.</li><li>Cada estudiante pega <b>su propia API Key gratuita</b> de Gemini para usar el tutor. Pueden leer la ficha y descargar el PDF sin clave.</li></ol>
+ <label style="font-weight:400"><input type="checkbox" id="inckey"> Incluir MI API Key para que el tutor funcione sin que los estudiantes configuren nada (ellos no verán ni podrán cambiar la clave en pantalla, pero alguien con conocimientos técnicos podría sacarla del archivo)</label>
+ <div style="margin-top:14px"><button class="btn big" data-act="export">⬇️ Descargar versión para estudiantes</button></div></div>
+ <div class="note">El estudiante no puede editar ni administrar nada: solo recibe la ficha aprobada.</div>`;
+}
+
+/* ---------- Eventos de cada pestaña ---------- */
+let saveT;
+function bindTab(m){
+ const ed=$('#ed'),pv=$('#pv');
+ if(pv)pv.innerHTML=renderMd(ed?ed.value:'',m.images);
+ if(ed)ed.oninput=()=>{m.draft=ed.value;const ab=$('[data-act=approve]');if(ab)ab.disabled=!ed.value.trim();pv.innerHTML=renderMd(ed.value,m.images);clearTimeout(saveT);saveT=setTimeout(()=>save(m),1500)};
+ const drop=$('#drop'),fin=$('#fin');
+ if(drop){drop.onclick=()=>fin.click();fin.onchange=()=>addFiles(m,[...fin.files]);
+  drop.ondragover=e=>{e.preventDefault();drop.classList.add('over')};drop.ondragleave=()=>drop.classList.remove('over');
+  drop.ondrop=e=>{e.preventDefault();drop.classList.remove('over');addFiles(m,[...e.dataTransfer.files])}}
+ const nt=$('#notes');if(nt)nt.oninput=()=>{m.notes=nt.value;clearTimeout(saveT);saveT=setTimeout(()=>save(m),800)};
+ const im=$('#imgin');if(im)im.onchange=async()=>{const f=im.files[0];if(!f)return;const cap=prompt('Título o leyenda de la imagen (y fuente/crédito si es externa):','Figura. ')||'Figura';
+  const id=uid();m.images=m.images||{};m.images[id]={name:f.name,data:await imgToData(f)};
+  const p=ed.selectionStart,t=`\n\n![${cap.replace(/[\[\]]/g,'')}](img:${id})\n*${cap}*\n\n`;ed.value=ed.value.slice(0,p)+t+ed.value.slice(p);ed.oninput();toast('Imagen insertada')};
+ const fi=$('#fichain');if(fi)fi.onchange=()=>{const f=fi.files[0];fi.value='';loadDoc(m,f)};
+ if($('#docview'))showDoc(m);
+ const ud=$('#updrop'),uf=$('#upfile');
+ if(ud){ud.onclick=()=>uf.click();uf.onchange=()=>updateModule(m,uf.files[0]);ud.ondragover=e=>{e.preventDefault();ud.classList.add('over')};ud.ondragleave=()=>ud.classList.remove('over');ud.ondrop=e=>{e.preventDefault();ud.classList.remove('over');updateModule(m,e.dataTransfer.files[0])}}
+ const tin=$('#tin');if(tin)tin.onkeydown=e=>{if(e.key==='Enter')A.ask()};
+ const sk=$('#skey');if(sk)sk.oninput=()=>{cfg.key=sk.value.trim();saveCfg()};
+ const ch=$('#chat');if(ch)ch.scrollTop=ch.scrollHeight;
+}
+async function addFiles(m,files){
+ for(const f of files){try{m.files.push(await ingest(f));toast('Añadido: '+f.name)}catch(e){toast(e.message,true)}}
+ await save(m);render();
+}
+function logErr(m,e){(m.errors=m.errors||[]).push({d:Date.now(),m:e.message||String(e)});if(m.errors.length>20)m.errors.shift();save(m)}
+function startTimer(){gen.start=Date.now();clearInterval(gen.t);gen.t=setInterval(()=>{const e=$('#gtime');if(e)e.textContent='Tiempo: '+Math.round((Date.now()-gen.start)/1000)+' s. Una ficha larga puede tardar 1–3 minutos. No cierres la pestaña.'},1000)}
+
+/* ---------- Acciones ---------- */
+const A={
+ nav:d=>{S.view=d.v;S.q='';S.arch=false;render()},
+ unit:d=>{S.view='unit';S.unit=+d.n||0;S.q='';S.arch=false;render()},
+ addunit:async()=>{meta.count=unitsList().length+1;await saveMeta();S.view='unit';S.unit=meta.count;S.q='';render()},
+ delunit:async()=>{
+  const n=S.unit;if(!n)return;
+  const cs=mods.filter(m=>(m.unit||0)===n),total=unitsList().length;
+  if(!confirm('¿Eliminar el Módulo '+n+(cs.length?' y sus '+cs.length+(cs.length>1?' cursos':' curso'):'')+'? No se puede deshacer. Los módulos siguientes se renumerarán.'))return;
+  if(cs.length&&!confirm('Última confirmación: también se borrarán las fichas y los documentos de esos cursos. ¿Continuar?'))return;
+  try{
+   for(const m of cs){await DB.del(m.id);if(m.view)DB.delFile(m.view.fid).catch(()=>{})}
+   mods=mods.filter(m=>(m.unit||0)!==n);
+   for(const m of mods)if((m.unit||0)>n){m.unit--;await save(m)}
+   meta.count=Math.max(1,total-1);await saveMeta();
+   toast('Módulo '+n+' eliminado');S.view='home';
+  }catch(e){toast(e.message,true)}
+  render();
+ },
+ move:()=>{const m=cur(),el=document.createElement('div');el.className='modal';el.innerHTML=`<div><h3 style="margin-top:0">Mover curso a otro módulo</h3><label>Módulo</label><select id="mu">${unitsList().map(n=>`<option value="${n}" ${n===(m.unit||0)?'selected':''}>Módulo ${n}</option>`).join('')}</select><div class="row" style="margin-top:16px;justify-content:flex-end"><button class="btn sec" id="c">Cancelar</button><button class="btn" id="o">Mover</button></div></div>`;document.body.append(el);$('#c',el).onclick=()=>el.remove();$('#o',el).onclick=async()=>{m.unit=+$('#mu',el).value;await save(m);el.remove();toast('Movido al Módulo '+m.unit);render()}},
+ open:d=>{S.view='module';S.id=d.id;S.tab=tutorOnly()?'tutor':'material';render()},
+ rename:async()=>{const m=cur(),n=prompt('Nombre del curso:',m.name);if(n===null)return;if(n.trim())m.name=n.trim();const d=prompt('¿Qué contiene este curso? (descripción corta):',m.desc||'');if(d!==null)m.desc=d.trim();await save(m);render()},
+ tab:d=>{S.tab=d.t;render()},
+ newmod:()=>{
+  const el=document.createElement('div');el.className='modal';
+  el.innerHTML=`<div><h3 style="margin-top:0">Nuevo curso en ${unitName(S.unit)}</h3><label>Nombre del curso</label><input type="text" id="nm" placeholder="Ej: Biomecánica"><label>Qué contiene este curso (opcional)</label><textarea id="ds" rows="2"></textarea><div class="row" style="margin-top:16px;justify-content:flex-end"><button class="btn sec" id="c">Cancelar</button><button class="btn" id="o">Crear</button></div></div>`;
+  document.body.append(el);$('#nm',el).focus();$('#c',el).onclick=()=>el.remove();
+  $('#o',el).onclick=async()=>{const n=$('#nm',el).value.trim();if(!n)return toast('Pon un nombre',true);const m={id:uid(),name:n,desc:$('#ds',el).value.trim(),unit:S.unit||0,createdAt:Date.now(),files:[],draft:'',approved:null,versions:[],images:{},errors:[],archived:false};mods.push(m);await save(m);el.remove();S.view='module';S.id=m.id;S.tab='material';render()};
+ },
+ archive:async()=>{const m=cur();m.archived=!m.archived;await save(m);S.view='unit';S.unit=m.unit||0;render()},
+ delmod:async()=>{const m=cur();if(!confirm('¿Eliminar "'+m.name+'" y todo su contenido? No se puede deshacer.'))return;await DB.del(m.id);if(m.view)DB.delFile(m.view.fid).catch(()=>{});mods=mods.filter(x=>x!==m);S.view='unit';S.unit=m.unit||0;render()},
+ rmfile:async d=>{const m=cur();m.files=m.files.filter(f=>f.id!==d.id);await save(m);render()},
+ gen:async()=>{
+  const m=cur();if(gen.run)return;
+  if(!m.files.length)return toast('Sube al menos un documento',true);
+  if(m.draft&&!confirm('Ya hay un borrador. ¿Reemplazarlo con una ficha nueva?'))return;
+  const total=m.files.filter(f=>f.kind==='inline').reduce((a,f)=>a+f.data.length,0);
+  if(total>19e6)return toast('Los PDF/imágenes pesan demasiado juntos (límite ~14 MB). Quita algunos.',true);
+  gen.run=true;S.tab='ficha';render();startTimer();
+  try{
+   const parts=[];
+   for(const f of m.files){parts.push({text:'=== DOCUMENTO: '+f.name+' ==='});parts.push(f.kind==='text'?{text:f.data}:{inline_data:{mime_type:f.mime,data:f.data}})}
+   parts.push({text:'Con los documentos anteriores del módulo "'+m.name+'", genera la ficha de estudio completa.'+(m.notes?'\nIndicaciones del administrador: '+m.notes:'')});
+   const r=await gemini(parts,{system:GEN_SYS(m.name),search:cfg.search!==false,temp:.4});
+   m.draft=clean(r.text);await save(m);
+   toast(r.finish==='MAX_TOKENS'?'Ficha generada, pero se cortó por longitud. Revisa el final.':'✅ Ficha generada con '+r.model+'. Revísala y edítala.',r.finish==='MAX_TOKENS');
+  }catch(e){logErr(m,e);toast(e.message,true)}
+  finally{gen.run=false;clearInterval(gen.t);render()}
+ },
+ loadficha:()=>$('#fichain').click(),
+ savedraft:async()=>{const m=cur();await save(m);toast('Borrador guardado')},
+ refine:async()=>{
+  const m=cur(),ins=$('#ref').value.trim();if(!ins)return toast('Escribe qué quieres cambiar',true);
+  gen.refine=true;toast('Aplicando cambio con IA…');
+  try{const r=await gemini([{text:'FICHA ACTUAL:\n'+$('#ed').value},{text:'INSTRUCCIÓN: '+ins}],{system:'Modificas fichas de estudio universitarias en Markdown. Aplica SOLO la instrucción, conserva todo lo demás igual (incluidas las imágenes con formato ![..](img:ID)), no inventes referencias ni enlaces, y devuelve la ficha COMPLETA en Markdown sin comentarios.',temp:.3});
+   m.draft=clean(r.text);await save(m);toast('✅ Cambio aplicado')}catch(e){logErr(m,e);toast(e.message,true)}
+  gen.refine=false;render();
+ },
+ addimg:()=>$('#imgin').click(),
+ approve:async()=>{
+  const m=cur();m.draft=$('#ed')?$('#ed').value:m.draft;
+  if(!m.draft.trim())return;if(/imagen sugerida/i.test(m.draft)&&!confirm('Todavía hay "Imagen sugerida" sin reemplazar. ¿Aprobar de todos modos?'))return;
+  if(!confirm('¿Aprobar y publicar esta ficha como versión oficial? El tutor y los estudiantes usarán esta versión.'))return;
+  const v=(m.versions.at(-1)?.v||0)+1,rec={v,date:Date.now(),markdown:m.draft};
+  m.versions.push(rec);m.approved=rec;await save(m);toast('✅ Ficha v'+v+' publicada');render();
+ },
+ restore:async d=>{const m=cur(),v=m.versions.find(x=>x.v==d.v);m.draft=v.markdown;await save(m);toast('Versión '+d.v+' cargada como borrador');render()},
+ official:async d=>{const m=cur();m.approved=m.versions.find(x=>x.v==d.v);await save(m);toast('Versión '+d.v+' es ahora la oficial');render()},
+ pdf:async()=>{const m=cur();if(!m.approved)return;if(m.view){try{const f=await getFile(m.view.fid);if(!f)throw new Error('No se encontró el documento original.');dl(new Blob([b64Bytes(f.data)],{type:f.mime}),f.name,f.mime)}catch(e){toast(e.message,true)}}else printFicha(m.name,m.approved.markdown,m.images,m.approved.v,m.approved.date)},
+ ask:async()=>{
+  const m=cur(),inp=$('#tin'),q=inp.value.trim();if(!q)return;
+  if(!cfg.key&&!PROXY)return toast('Gemini no está configurado',true);
+  inp.value='';await doAsk(m,q);
+ },
+ practice:async()=>{if(!cfg.key&&!PROXY)return toast('Gemini no está configurado',true);await doAsk(cur(),'Hazme 5 preguntas de práctica sobre la ficha y dame las respuestas con explicación')},
+ suggest:async d=>{if(!cfg.key&&!PROXY)return toast('Gemini no está configurado',true);await doAsk(cur(),d.q)},
+ export:()=>{
+  const m=cur(),used=[...m.approved.markdown.matchAll(/img:([a-z0-9]+)/g)].map(x=>x[1]),imgs={};used.forEach(i=>{if(m.images?.[i])imgs[i]=m.images[i]});
+  const data={name:m.name,desc:m.desc,version:m.approved.v,date:m.approved.date,markdown:m.approved.markdown,images:imgs};
+  const key=$('#inckey')?.checked?cfg.key:null;
+  const inj='<script>window.__STUDY_DATA__='+JSON.stringify(data).replace(/</g,'\\u003c')+';'+(key?'window.__EMBED_KEY__='+JSON.stringify(key)+';':'')+'</'+'script>';
+  dl(SRC.replace('<!--STUDENT_DATA-->',()=>inj),'StudyHub-'+m.name.replace(/[^\w\-]+/g,'_')+'-v'+m.approved.v+'.html','text/html');
+  toast('Archivo para estudiantes descargado');
+ },
+ test:async()=>{try{const r=await gemini([{text:'Responde solo: OK'}],{maxOut:50});toast('✅ Conexión correcta con '+r.model+': '+r.text.trim())}catch(e){toast(e.message,true)}},
+ backup:()=>dl(JSON.stringify(mods),'StudyHub-copia-'+new Date().toISOString().slice(0,10)+'.json','application/json'),
+ restorefile:()=>{const i=$('#bk');i.onchange=async()=>{try{const a=JSON.parse(await i.files[0].text());for(const m of a){await DB.put(m);const k=mods.findIndex(x=>x.id===m.id);k>=0?mods[k]=m:mods.push(m)}toast('Copia importada: '+a.length+' módulos');render()}catch(e){toast('Archivo no válido',true)}};i.click()}
+};
+async function doAsk(m,q){
+ if(doAsk.busy)return;doAsk.busy=true;
+ const send=$('#tsend'),pr=$('[data-act=practice]');if(send)send.disabled=true;if(pr)pr.disabled=true;
+ const c=chats[m.id]||(chats[m.id]=[]);
+ $('#chat .chips')?.remove();
+ const box=$('#chat');box.insertAdjacentHTML('beforeend',msgHtml({r:'u',t:q})+'<div class="msg a" id="typing"><span class="dots"><i></i><i></i><i></i></span></div>');box.scrollTop=box.scrollHeight;
+ let ans,ok=true;try{ans=await tutorAsk(m,q,c)}catch(e){ok=false;ans='⚠️ '+e.message}
+ if(ok){c.push({r:'u',t:q});c.push({r:'a',t:ans})}
+ $('#typing')?.remove();box.insertAdjacentHTML('beforeend',msgHtml({r:'a',t:ans}));box.scrollTop=box.scrollHeight;
+ doAsk.busy=false;const s2=$('#tsend'),p2=$('[data-act=practice]');if(s2)s2.disabled=false;if(p2)p2.disabled=false;$('#tin')?.focus();
+}
+function dl(content,name,type){const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([content],{type}));a.download=name;a.click();setTimeout(()=>URL.revokeObjectURL(a.href),2000)}
+document.addEventListener('click',e=>{const b=e.target.closest('[data-act]');if(b&&A[b.dataset.act])A[b.dataset.act](b.dataset)});
+document.addEventListener('input',e=>{if(e.target.id==='q'){S.q=e.target.value;$('#grid').innerHTML=gridHtml()}});
+document.addEventListener('change',e=>{if(e.target.id==='arch'){S.arch=e.target.checked;$('#grid').innerHTML=gridHtml()}});
+
+/* ---------- Sincronización con los demás (cada 15 s) ---------- */
+async function poll(){
+ if(!REMOTE||poll.busy||document.hidden||save.n)return;poll.busy=true;
+ try{
+  const all=await DB.all(),rem=all.filter(x=>!x.isMeta),rm=all.find(x=>x.isMeta);let metaCh=false;if(rm&&(rm.updatedAt||0)>(meta.updatedAt||0)){meta=rm;metaCh=true}const ids=new Set(rem.map(x=>x.id)),a=document.activeElement,busy=(a&&['ed','ref','tin','q','nm','ds'].includes(a.id))||$('.modal');
+  let ch=metaCh,gone=false;
+  for(const r of rem){const k=mods.findIndex(x=>x.id===r.id);
+   if(k<0){mods.push(r);ch=true}
+   else if((r.updatedAt||0)>(mods[k].updatedAt||0)){if(S.view==='module'&&S.id===r.id&&busy)continue;mods[k]=r;ch=true}}
+  const keep=mods.filter(x=>ids.has(x.id));if(keep.length!==mods.length){gone=S.view==='module'&&!keep.find(x=>x.id===S.id);mods=keep;ch=true}
+  if(!ch)return;
+  if(gone){S.view='home';toast('Alguien eliminó este módulo.');render()}
+  else if(S.view==='home'||S.view==='unit'){if(!busy)$('#grid')&&($('#grid').innerHTML=gridHtml())}
+  else if(S.view==='module'&&!busy&&!gen.run)render();
+ }catch(e){}finally{poll.busy=false}
+}
+document.addEventListener('visibilitychange',()=>{if(!document.hidden)poll()});
+
+/* ---------- Inicio ---------- */
+(async()=>{
+ if(STUDENT){if(window.__EMBED_KEY__){cfg.key=window.__EMBED_KEY__}S.view='module';S.tab='ficha';render();return}
+ try{await DB.open();const all=await DB.all();meta=all.find(x=>x.isMeta)||meta;mods=all.filter(x=>!x.isMeta)}catch(e){toast(e.message,true)}
+ render();
+ if(REMOTE)setInterval(poll,15000);
+})();
+</script>
+</body>
+</html>
